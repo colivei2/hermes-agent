@@ -137,6 +137,15 @@ class TestRequestHeaders:
         headers = copilot_request_headers()
         assert "Copilot-Vision-Request" not in headers
 
+    def test_includes_github_api_version_for_long_context(self):
+        # A recent X-GitHub-Api-Version is the switch that unlocks Copilot's
+        # long-context tier (e.g. opus-4.8 1M window). Regression guard: it must
+        # always be sent, and must be a recent (post-2026) date to take effect.
+        from hermes_cli.copilot_auth import copilot_request_headers
+        headers = copilot_request_headers()
+        assert "X-GitHub-Api-Version" in headers
+        assert headers["X-GitHub-Api-Version"] >= "2026-07-01"
+
 
 class TestCopilotDefaultHeaders:
     """The models.py copilot_default_headers uses copilot_auth."""

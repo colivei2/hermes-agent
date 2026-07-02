@@ -385,6 +385,16 @@ def copilot_request_headers(
         "Copilot-Integration-Id": "vscode-chat",
         "Openai-Intent": "conversation-edits",
         "x-initiator": "agent" if is_agent_turn else "user",
+        # Opt into Copilot's long-context tier. A recent X-GitHub-Api-Version is
+        # the sole switch that makes the server expose (and serve) the large
+        # context window on capable models — e.g. Claude Opus 4.8 reports
+        # max_prompt=936000 / max_context=1000000 with this header vs.
+        # 200000 / 264000 without it. Verified at the wire level: the Copilot
+        # CLI's own long_context requests are byte-identical except for this
+        # header, so the 1M window is a server-side account entitlement gated
+        # behind the api-version, not a per-request body flag. An OLD date value
+        # does NOT unlock it — keep this reasonably current.
+        "X-GitHub-Api-Version": "2026-07-01",
     }
     if is_vision:
         headers["Copilot-Vision-Request"] = "true"
